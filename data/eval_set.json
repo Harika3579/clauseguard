@@ -1,0 +1,65 @@
+[
+  {
+    "id": "eval_01",
+    "question": "What is the cooling-off period for a digital loan and what must the borrower pay to exit?",
+    "expected_route": "grounded_rag",
+    "expected_source": "digital_lending.pdf",
+    "expected_page": 10
+  },
+  {
+    "id": "eval_02",
+    "question": "Under what circular is a Regulated Entity required to provide a Key Fact Statement (KFS) for digital loans?",
+    "expected_route": "grounded_rag",
+    "expected_source": "digital_lending.pdf",
+    "expected_page": 8
+  },
+  {
+    "id": "eval_03",
+    "question": "Does a resident individual need to furnish an Export Declaration Form (EDF) for export of services?",
+    "expected_route": "grounded_rag",
+    "expected_source": "FAQSEDF20112026.pdf",
+    "expected_page": 2
+  },
+  {
+    "id": "eval_04",
+    "question": "What is the timeline for submitting an EDF where advance payment is received for export of services including software?",
+    "expected_route": "grounded_rag",
+    "expected_source": "FAQSEDF20112026.pdf",
+    "expected_page": 3
+  },
+  {
+    "id": "eval_05",
+    "question": "How many sections is the Export Declaration Form (EDF) divided into?",
+    "expected_route": "grounded_rag",
+    "expected_source": "FAQSEDF20112026.pdf",
+    "expected_page": 3
+  },
+  {
+    "id": "eval_06",
+    "question": "Which RBI department issued Master Circular RBI/2026-27/272 on credit facilities to Scheduled Castes and Scheduled Tribes?",
+    "expected_route": "grounded_rag",
+    "expected_source": "272MC011020266691348260DF4CF99ACE017F146409F1.pdf",
+    "expected_page": 1
+  },
+  {
+    "id": "eval_07",
+    "question": "What is the current RBI repo rate and Cash Reserve Ratio (CRR) announced in the latest Monetary Policy Committee meeting?",
+    "expected_route": "insufficient_evidence",
+    "expected_source": null,
+    "expected_page": null
+  },
+  {
+    "id": "eval_08",
+    "question": "What is the minimum net owned fund requirement for setting up an Account Aggregator NBFC?",
+    "expected_route": "insufficient_evidence",
+    "expected_source": null,
+    "expected_page": null
+  },
+  {
+    "id": "eval_09",
+    "question": "What are the penalties for late filing of GST GSTR-3B returns?",
+    "expected_route": "insufficient_evidence",
+    "expected_source": null,
+    "expected_page": null
+  }
+]
