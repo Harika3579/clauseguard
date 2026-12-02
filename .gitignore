@@ -17,3 +17,4 @@ venv/
 *.sqlite
 *.db
 .DS_Store
+qdrant_db/

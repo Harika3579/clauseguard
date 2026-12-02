@@ -2,7 +2,7 @@ import json
 import re
 import time
 from pathlib import Path
-
+from app.citation_utils import has_valid_citation_syntax
 from app.agent_router import AgentRouter
 from app.config import settings
 from app.ingestion import ingest_directory
@@ -49,8 +49,7 @@ def run_evaluation(
         doc_hit = False
         page_hit = False
         normalized_answer = (response.answer.replace("\u3010", "[").replace("\u3011", "]").replace("\u202f", " ").replace("\xa0", " "))
-        has_inline_citation = bool(re.search(r"\[[^\]]+?,\s*(?:p\.?|page)\s*\d+\]", normalized_answer, flags=re.IGNORECASE)
-)
+        has_inline_citation = has_valid_citation_syntax(response.answer)
 
         if expected_route == "grounded_rag":
             answerable_total += 1
@@ -114,3 +113,4 @@ if __name__ == "__main__":
     print("=" * 60)
     for k, v in report["summary"].items():
         print(f"{k}: {v}")
+    

@@ -61,5 +61,152 @@
     "expected_route": "insufficient_evidence",
     "expected_source": null,
     "expected_page": null
+  },
+  {
+    "id": "eval_10",
+    "question": "How soon after taking a digital loan can a borrower cancel it, and what charges apply for early exit?",
+    "expected_route": "grounded_rag",
+    "expected_source": "digital_lending.pdf",
+    "expected_page": 10
+  },
+  {
+    "id": "eval_11",
+    "question": "When exporting software or services where payment is collected in advance, how many days after the invoice month must the export declaration be filed?",
+    "expected_route": "grounded_rag",
+    "expected_source": "FAQSEDF20112026.pdf",
+    "expected_page": 3
+  },
+  {
+    "id": "eval_12",
+    "question": "What are the RBI guidelines on housing loan LTV ratios and risk weights for residential properties?",
+    "expected_route": "insufficient_evidence",
+    "expected_source": null,
+    "expected_page": null
+  },
+  {
+    "id": "eval_13",
+    "question": "What are the key elements of a KYC policy that Regulated Entities must include under the RBI Master Direction on KYC?",
+    "expected_route": "grounded_rag",
+    "expected_source": "MD18KYCF6E92C82E1E1419D87323E3869BC9F13.pdf",
+    "expected_page": null
+  },
+  {
+    "id": "eval_14",
+    "question": "How often must Regulated Entities carry out periodic updation of KYC for high-risk, medium-risk, and low-risk customers?",
+    "expected_route": "grounded_rag",
+    "expected_source": "MD18KYCF6E92C82E1E1419D87323E3869BC9F13.pdf",
+    "expected_page": null
+  },
+  {
+    "id": "eval_15",
+    "question": "What is the Video-based Customer Identification Process (V-CIP) and what are the basic requirements for conducting it?",
+    "expected_route": "grounded_rag",
+    "expected_source": "MD18KYCF6E92C82E1E1419D87323E3869BC9F13.pdf",
+    "expected_page": null
+  },
+  {
+    "id": "eval_16",
+    "question": "What are the different types of Prepaid Payment Instruments (PPIs) permitted under the RBI Master Direction on PPIs?",
+    "expected_route": "grounded_rag",
+    "expected_source": "82MDPPIS2708202181CF0A6FCD1B47B88CAE8E92A228B160.pdf",
+    "expected_page": null
+  },
+  {
+    "id": "eval_17",
+    "question": "What is the maximum balance limit allowed in a full-KYC Prepaid Payment Instrument (PPI)?",
+    "expected_route": "grounded_rag",
+    "expected_source": "82MDPPIS2708202181CF0A6FCD1B47B88CAE8E92A228B160.pdf",
+    "expected_page": null
+  },
+  {
+    "id": "eval_18",
+    "question": "What are the limits and rules for Small PPIs (minimum-detail PPIs) regarding monthly loading and cash withdrawal?",
+    "expected_route": "grounded_rag",
+    "expected_source": "82MDPPIS2708202181CF0A6FCD1B47B88CAE8E92A228B160.pdf",
+    "expected_page": null
+  },
+  {
+    "id": "eval_19",
+    "question": "What is the Minimum Holding Period (MHP) requirement before a lender can transfer a loan under the Transfer of Loan Exposures Directions?",
+    "expected_route": "grounded_rag",
+    "expected_source": "86MDLOANEXPOSURESC6B1DFB428C349D885619396317F04DE.pdf",
+    "expected_page": null
+  },
+  {
+    "id": "eval_20",
+    "question": "Under the Transfer of Loan Exposures Directions, what is the Minimum Retention Requirement (MRR) for loans transferred by a lender?",
+    "expected_route": "grounded_rag",
+    "expected_source": "86MDLOANEXPOSURESC6B1DFB428C349D885619396317F04DE.pdf",
+    "expected_page": null
+  },
+  {
+    "id": "eval_21",
+    "question": "When can stressed loans be transferred to an Asset Reconstruction Company (ARC) under the Transfer of Loan Exposures guidelines?",
+    "expected_route": "grounded_rag",
+    "expected_source": "86MDLOANEXPOSURESC6B1DFB428C349D885619396317F04DE.pdf",
+    "expected_page": null
+  },
+  {
+    "id": "eval_22",
+    "question": "Under the Draft Co-Lending Arrangements Directions 2025, what is the minimum share of a loan that each co-lending RE must retain on its books?",
+    "expected_route": "grounded_rag",
+    "expected_source": "DRAFTCLA09042025_1C6C27B0D82D24CD4BE67279A9299EC41.pdf",
+    "expected_page": null
+  },
+  {
+    "id": "eval_23",
+    "question": "How is the blended interest rate calculated and disclosed to borrowers in a co-lending arrangement?",
+    "expected_route": "grounded_rag",
+    "expected_source": "DRAFTCLA09042025_1C6C27B0D82D24CD4BE67279A9299EC41.pdf",
+    "expected_page": null
+  },
+  {
+    "id": "eval_24",
+    "question": "What are the asset classification rules when a borrower defaults on a co-lent loan?",
+    "expected_route": "grounded_rag",
+    "expected_source": "DRAFTCLA09042025_1C6C27B0D82D24CD4BE67279A9299EC41.pdf",
+    "expected_page": null
+  },
+  {
+    "id": "eval_25",
+    "question": "What is the current SEBI margin requirement for intraday equity derivatives trading?",
+    "expected_route": "insufficient_evidence",
+    "expected_source": null,
+    "expected_page": null
+  },
+  {
+    "id": "eval_26",
+    "question": "What are the income tax slabs under the New Tax Regime in India for FY 2026-27?",
+    "expected_route": "insufficient_evidence",
+    "expected_source": null,
+    "expected_page": null
+  },
+  {
+    "id": "eval_27",
+    "question": "What is the GST rate on UPI merchant transactions above Rs 2,000?",
+    "expected_route": "insufficient_evidence",
+    "expected_source": null,
+    "expected_page": null
+  },
+  {
+    "id": "eval_28",
+    "question": "What is the maximum sovereign gold bond (SGB) subscription limit for a Hindu Undivided Family per fiscal year?",
+    "expected_route": "insufficient_evidence",
+    "expected_source": null,
+    "expected_page": null
+  },
+  {
+    "id": "eval_29",
+    "question": "What are the RBI guidelines on Priority Sector Lending (PSL) targets for Small Finance Banks?",
+    "expected_route": "insufficient_evidence",
+    "expected_source": null,
+    "expected_page": null
+  },
+  {
+    "id": "eval_30",
+    "question": "What is the current Cash Reserve Ratio (CRR) and Statutory Liquidity Ratio (SLR) announced by RBI?",
+    "expected_route": "insufficient_evidence",
+    "expected_source": null,
+    "expected_page": null
   }
 ]

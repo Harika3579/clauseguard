@@ -1,8 +1,8 @@
 {
   "summary": {
-    "total_cases": 9,
-    "answerable_cases": 6,
-    "trap_cases": 3,
+    "total_cases": 12,
+    "answerable_cases": 8,
+    "trap_cases": 4,
     "overall_routing_accuracy": 1.0,
     "document_hit_rate_at_k": 1.0,
     "page_hit_rate_at_k": 1.0,
@@ -19,7 +19,7 @@
       "doc_hit": true,
       "page_hit": true,
       "has_inline_citation": true,
-      "answer_preview": "The cooling\u2011off period for a digital loan is at least one day, as determined by the Board of the RE in its loan policy [digital_lending.pdf, p. 10]. During this period the borrower may exit the loan by paying the princip"
+      "answer_preview": "The cooling-off period for a digital loan is an initial period that the Board of the RE determines, but it must be **not less than one day** [digital_lending.pdf, p. 10]. \nDuring this period the borrower may exit the loa"
     },
     {
       "id": "eval_02",
@@ -30,7 +30,7 @@
       "doc_hit": true,
       "page_hit": true,
       "has_inline_citation": true,
-      "answer_preview": "Under circular no.\u202fDOR.STR.REC.13/13.03.00/2024\u201125 on \u201cKey Facts Statement (KFS) for Loans & Advances\u201d dated April\u202f15,\u202f2024. [digital_lending.pdf, p.\u202f8]"
+      "answer_preview": "Under circular no. DOR.STR.REC.13/13.03.00/2024-25 on \u201cKey Facts Statement (KFS) for Loans & Advances\u201d dated April 15, 2024, a Regulated Entity is required to provide a Key Fact Statement for digital loans. [digital_lend"
     },
     {
       "id": "eval_03",
@@ -41,7 +41,7 @@
       "doc_hit": true,
       "page_hit": true,
       "has_inline_citation": true,
-      "answer_preview": "No. For resident individuals, the EDF is deemed to be submitted when they provide the necessary details to their AD, as was being provided hitherto, for realizing the inward remittance and crediting their bank account. ["
+      "answer_preview": "No, a resident individual does not need to furnish an Export Declaration Form (EDF) for export of services; the EDF is deemed to be submitted when the individual provides the necessary details to their authorized dealer "
     },
     {
       "id": "eval_04",
@@ -52,7 +52,7 @@
       "doc_hit": true,
       "page_hit": true,
       "has_inline_citation": true,
-      "answer_preview": "Within 30 days from the end of the month in which the invoice for services has been raised. [FAQSEDF20112026.pdf, p. 3]"
+      "answer_preview": "The EDF must be submitted within 30 days from the end of the month in which the invoice for services has been raised. [FAQSEDF20112026.pdf, p. 3]"
     },
     {
       "id": "eval_05",
@@ -74,7 +74,7 @@
       "doc_hit": true,
       "page_hit": true,
       "has_inline_citation": true,
-      "answer_preview": "The Master Circular was issued by the RBI\u2019s Department of Social Inclusion and Development (\u0935 \u0924\u094d \u0924 \u0940 \u092f \u0938\u092e\u093e\u0935\u0947\u0936\u0928 \u0914\u0930 \u093f\u0935\u0915\u093e\u0938 \u093f\u0935\u092d\u093e\u0917). [272MC011020266691348260DF4CF99ACE017F146409F1.pdf, p. 1]"
+      "answer_preview": "The Master Circular RBI/2026-27/272 was issued by the RBI\u2019s Financial Inclusion and Development Department. [272MC011020266691348260DF4CF99ACE017F146409F1.pdf, p. 1]"
     },
     {
       "id": "eval_07",
@@ -101,6 +101,39 @@
     {
       "id": "eval_09",
       "question": "What are the penalties for late filing of GST GSTR-3B returns?",
+      "expected_route": "insufficient_evidence",
+      "actual_route": "insufficient_evidence",
+      "route_match": true,
+      "doc_hit": null,
+      "page_hit": null,
+      "has_inline_citation": null,
+      "answer_preview": "Insufficient evidence in the provided RBI circulars to answer this question reliably."
+    },
+    {
+      "id": "eval_10",
+      "question": "How soon after taking a digital loan can a borrower cancel it, and what charges apply for early exit?",
+      "expected_route": "grounded_rag",
+      "actual_route": "grounded_rag",
+      "route_match": true,
+      "doc_hit": true,
+      "page_hit": true,
+      "has_inline_citation": true,
+      "answer_preview": "The borrower may exit a digital loan during the \u201ccooling-off period,\u201d which is set by the Board of the RE and must be **at least one day** after disbursement. During this period the borrower can repay the principal and t"
+    },
+    {
+      "id": "eval_11",
+      "question": "When exporting software or services where payment is collected in advance, how many days after the invoice month must the export declaration be filed?",
+      "expected_route": "grounded_rag",
+      "actual_route": "grounded_rag",
+      "route_match": true,
+      "doc_hit": true,
+      "page_hit": true,
+      "has_inline_citation": true,
+      "answer_preview": "The export declaration must be filed within 30 days from the end of the month in which the invoice for services has been raised. [FAQSEDF20112026.pdf, p. 3]"
+    },
+    {
+      "id": "eval_12",
+      "question": "What are the RBI guidelines on housing loan LTV ratios and risk weights for residential properties?",
       "expected_route": "insufficient_evidence",
       "actual_route": "insufficient_evidence",
       "route_match": true,

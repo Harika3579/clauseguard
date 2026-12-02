@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     chunk_overlap: int = 100
     top_k: int = 5
     confidence_threshold: float = 0.45
+    qdrant_path: Path = Path("./qdrant_db")
+    qdrant_collection: str = "clauseguard_rbi_chunks"
 
     model_config = SettingsConfigDict(
         env_file=".env",

@@ -1,18 +1,21 @@
 import httpx
 import time
-
+import re
 from app.config import settings
 from app.ingestion import ingest_directory
 from app.retrieval import HybridRetriever
+from app.citation_utils import normalize_text, verify_citations
+from app.qdrant_retriever import QdrantHybridRetriever
 from app.schemas import Citation, DocumentChunk, QueryResponse
 
+CITATION_PATTERN = re.compile(r"[\[\u3010]\s*([^\[\]\u3010\u3011]+?)\s*,\s*(?:p\.?|page)\s*(\d+)\s*[\]\u3011]",flags=re.IGNORECASE)
 
 class AgentRouter:
     """Routes queries into grounded cited answers or explicit refusals."""
 
-    def __init__(self, chunks: list[DocumentChunk], retriever: HybridRetriever | None = None):
+    def __init__(self, chunks: list[DocumentChunk], retriever: QdrantHybridRetriever | None = None):
         self.chunks_by_id: dict[str, DocumentChunk] = {c.chunk_id: c for c in chunks}
-        self.retriever = retriever or HybridRetriever(chunks)
+        self.retriever = retriever or QdrantHybridRetriever(chunks) #can use HybridRetriever(chunks) if you want to use the FAISS retriever instead of Qdrant
 
     def _build_context(self, citations: list[Citation]) -> str:
         blocks: list[str] = []
@@ -115,10 +118,17 @@ class AgentRouter:
         parts = candidates[0].get("content", {}).get("parts", [])
         text = "".join(p.get("text", "") for p in parts).strip()
         return text or "INSUFFICIENT_EVIDENCE"
-
+    def _format_allowed_citations(self, citations: list) -> list[str]:
+        seen: list[str] = []
+        for c in citations:
+            tag = f"[{normalize_text(c.source_file)}, p. {int(c.page_number)}]"
+            if tag not in seen:
+                seen.append(tag)
+        return seen
     def answer(self, question: str, top_k: int | None = None) -> QueryResponse:
         k = top_k or settings.top_k
         citations = self.retriever.retrieve(question, top_k=k)
+        citations = self._format_allowed_citations(citations)
         top_score = citations[0].score if citations else 0.0
 
         if not citations or top_score < settings.confidence_threshold:
@@ -133,7 +143,26 @@ class AgentRouter:
             )
 
         context = self._build_context(citations)
-        llm_output = self._call_groq(question, context)
+        llm_output = self._call_gemini(question, context)
+        llm_output = normalize_text(llm_output)
+        llm_output, verified_pairs, ungrounded_pairs = verify_citations(llm_output, citations)
+
+        if (not verified_pairs or ungrounded_pairs) and citations:
+            allowed_tags = ", ".join(self._format_allowed_citations(citations))
+            retry_prompt = (
+                f"{question}\n\n"
+                f"Rewrite the answer using ONLY the provided context and attach inline citations "
+                f"from this exact list on every factual sentence: {allowed_tags}."
+            )
+            retry_raw = self._call_gemini(retry_prompt, context_text)
+            retry_clean = normalize_text(retry_raw)
+            retry_verified_answer, retry_verified, retry_ungrounded = verify_citations(
+                retry_clean, citations
+            )
+            # Keep the retry if it actually produces verified citations with fewer/no ungrounded tags
+            if retry_verified and len(retry_ungrounded) <= len(ungrounded_pairs):
+                llm_output = retry_verified_answer
+
 
         if "INSUFFICIENT_EVIDENCE" in llm_output:
             return QueryResponse(
@@ -164,10 +193,12 @@ if __name__ == "__main__":
         "What is the timeline for submitting an Export Declaration Form (EDF) for software service exports?",
         "What is the RBI repo rate decision from last week's MPC meeting?",
     ]
-
-    for q in sample_queries:
-        print("=" * 75)
-        print("Q:", q)
-        res = router.answer(q, top_k=4)
-        print(f"Route: {res.route} | Top Score: {res.confidence}")
-        print("Answer:\n", res.answer)
+    try:
+        for q in sample_queries:
+            print("=" * 75)
+            print("Q:", q)
+            res = router.answer(q, top_k=4)
+            print(f"Route: {res.route} | Top Score: {res.confidence}")
+            print("Answer:\n", res.answer)
+    finally:
+        router.retriever.close()
