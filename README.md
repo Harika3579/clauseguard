@@ -97,7 +97,8 @@ python -m pytest -v tests/test_pipeline.py
 **Request:**
 ```json
 {
-  "question": "What is the Minimum Holding Period under Transfer of Loan Exposures?"
+  "question": "What is the Minimum Holding Period under Transfer of Loan Exposures?",
+  "top_k": 5
 }
 ```
 
