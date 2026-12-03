@@ -30,19 +30,28 @@ Evaluated using `python -m app.evaluator` on 22 answerable RBI compliance querie
 
 ## Project Structure
 
+## Project Structure
+
 ```text
 clauseguard/
 ├── app/
-│   ├── config.py          # Model, retrieval (top_k), and threshold settings
-│   ├── ingestion.py       # PDF parsing and chunking pipeline
-│   ├── agent_router.py    # Hybrid retrieval, Gemini client with retries, citation guard
-│   └── evaluator.py       # 30-case benchmark runner and metric aggregator
+│   ├── __init__.py
+│   ├── agent_router.py     # Routing, Gemini client with retries, and citation guard
+│   ├── citation_utils.py   # Inline citation extraction and verification helpers
+│   ├── config.py           # Model, retrieval (top_k), and threshold settings
+│   ├── evaluator.py        # 30-case benchmark runner and metric aggregator
+│   ├── ingestion.py        # PDF parsing and chunking pipeline
+│   ├── main.py             # Application entry point / CLI or API server
+│   ├── qdrant_retriever.py # Qdrant hybrid (dense + BM25 RRF) retriever
+│   ├── retrieval.py        # Retrieval interface and scoring logic
+│   └── schemas.py          # Pydantic/dataclass models for chunks and responses
 ├── data/
-│   ├── raw_pdfs/          # RBI circulars, Master Directions, and Press Releases
-│   ├── eval_set.json      # 30-case evaluation dataset (answerable + traps)
-│   └── eval_results.json  # Detailed per-case evaluation output
+│   ├── raw_pdfs/           # RBI circulars, Master Directions, and Press Releases
+│   ├── eval_set.json       # 30-case evaluation dataset (answerable + traps)
+│   └── eval_results.json   # Detailed per-case evaluation output
 ├── tests/
-│   └── test_pipeline.py   # Pytest suite for ingestion, retrieval, refusal, and citations
+│   └── test_pipeline.py    # Pytest suite for ingestion, retrieval, refusal, and citations
+├── .env.example            # Template for required environment variables
 └── requirements.txt
 ```
 
