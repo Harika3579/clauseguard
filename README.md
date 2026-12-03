@@ -1,17 +1,50 @@
 # ClauseGuard — Citation-Verified RBI Regulatory RAG System
 
-ClauseGuard is a Retrieval-Augmented Generation (RAG) system and FastAPI service built for Indian financial and Reserve Bank of India (RBI) regulatory circulars. It combines **hybrid retrieval (dense + sparse BM25 with RRF)**, **strict inline citation verification**, and **out-of-scope trap refusal** to prevent hallucinations on compliance queries.
+ClauseGuard is a Retrieval-Augmented Generation (RAG) system and FastAPI service built for Indian financial and Reserve Bank of India (RBI) regulatory circulars. It combines **dense + sparse hybrid search (RRF)**, **dual retrieval backends (with Qdrant and without Qdrant via FAISS)**, **strict inline citation verification**, and **out-of-scope trap refusal** to prevent hallucinations on compliance queries.
+
+---
+
+## Architecture Pipeline
+
+```text
+RBI PDFs (Master Directions, Circulars, Press Releases)
+        │
+        ▼
+[Ingestion & Chunking] ──► 1,453 indexed chunks (app/ingestion.py)
+        │
+        ▼
+[Hybrid Retrieval (RRF, top_k=8)]
+   ├── Dense Search: BAAI/bge-small-en-v1.5
+   ├── Sparse Search: BM25
+   └── Backends: Qdrant (default, local persistent) OR FAISS (in-memory, no Qdrant)
+        │
+        ▼
+[Agent Router & Refusal Guard] (app/agent_router.py)
+   ├── Out-of-scope / weak evidence ──► route: "insufficient_evidence"
+   └── Supported query ──► Gemini REST API (httpx, temp=0.0, backoff retries)
+                                │
+                                ▼
+                  [Inline Citation Verifier] (app/citation_utils.py)
+                  Verifies [source_file.pdf, p. X] against retrieved chunks
+                  and strips any ungrounded/hallucinated citations
+                                │
+                                ▼
+                  FastAPI JSON Response (answer, route, confidence, citations)
+```
 
 ---
 
 ## Key Features
 
-- **Hybrid Retrieval (Qdrant):** Combines `BAAI/bge-small-en-v1.5` dense embeddings with BM25 sparse search using Reciprocal Rank Fusion (RRF, `top_k=8`) across **1,453 chunks** indexed from RBI Master Directions, Master Circulars, and Press Releases.
+- **Dense + Sparse Hybrid Search (RRF):** Combines dense semantic search (`BAAI/bge-small-en-v1.5` embeddings) with sparse lexical search (BM25) using Reciprocal Rank Fusion (RRF, `top_k=8`) across **1,453 chunks** indexed from RBI Master Directions, Master Circulars, and Press Releases.
+- **Dual Retrieval Backends (With & Without Qdrant):**
+  - **With Qdrant (`QdrantHybridRetriever` in `app/qdrant_retriever.py`):** Default persistent local Qdrant vector database (`qdrant_db/`) for hybrid dense + sparse retrieval.
+  - **Without Qdrant (`HybridRetriever` in `app/retrieval.py`):** Lightweight in-memory **FAISS + BM25** hybrid retriever that runs without a vector database (swappable in `app/agent_router.py`).
 - **Hallucination & Trap Refusal:** Routes out-of-scope or unsupported queries (e.g., GST, Section 80C, SEBI rules, or missing circulars) to `insufficient_evidence` instead of guessing.
 - **Inline Citation Verification:** Enforces exact `[source_file.pdf, p. X]` inline citations and strips any ungrounded citations that do not match retrieved chunks (`app/citation_utils.py`).
-- **FastAPI Backend:** Exposes `GET /`, `POST /ingest`, and `POST /query` endpoints with interactive Swagger UI documentation at `/docs`.
+- **FastAPI Backend:** Exposes `GET /`, `POST /ingest`, and `POST /query` endpoints with interactive Swagger UI at `/docs` and safe local Qdrant client lock handling on re-ingestion.
 - **Resilient LLM Client:** Calls `gemini-3.5-flash-lite` via `httpx` with `x-goog-api-key` header auth, deterministic generation (`temperature=0.0`), and exponential backoff retries for transient `429`/`5xx` errors.
-- **Automated Evaluation & Testing:** Includes a 30-case regulatory benchmark (`data/eval_set.json`) and a `pytest` suite (`tests/test_pipeline.py`) covering ingestion, retrieval, trap refusal, and citation verification.
+- **Automated Evaluation & Testing:** Includes a 30-case regulatory benchmark (`data/eval_set.json`) and a `pytest` suite (`tests/test_pipeline.py`) covering ingestion, retrieval, trap refusal, and citation verification (including hallucinated citation stripping).
 
 ---
 
@@ -35,14 +68,14 @@ Evaluated using `python -m app.evaluator` on 22 answerable RBI compliance querie
 clauseguard/
 ├── app/
 │   ├── __init__.py
-│   ├── agent_router.py     # Routing, Gemini client with retries, and citation guard
+│   ├── agent_router.py     # Routing, retriever selection, Gemini client with retries, and citation guard
 │   ├── citation_utils.py   # Inline citation extraction and verification helpers
 │   ├── config.py           # Model, retrieval (top_k), and threshold settings
 │   ├── evaluator.py        # 30-case benchmark runner and metric aggregator
 │   ├── ingestion.py        # PDF parsing and chunking pipeline
 │   ├── main.py             # FastAPI server (/, /ingest, /query)
-│   ├── qdrant_retriever.py # Qdrant hybrid (dense + BM25 RRF) retriever
-│   ├── retrieval.py        # Retrieval interface and scoring logic
+│   ├── qdrant_retriever.py # Dense + Sparse (BM25) Hybrid Retriever with Qdrant
+│   ├── retrieval.py        # Dense + Sparse (BM25) Hybrid Retriever with FAISS (no Qdrant required)
 │   └── schemas.py          # Pydantic/dataclass models for chunks and responses
 ├── data/
 │   ├── raw_pdfs/           # RBI circulars, Master Directions, and Press Releases
@@ -53,6 +86,16 @@ clauseguard/
 ├── .env.example            # Template for required environment variables
 └── requirements.txt
 ```
+
+---
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/` | Service health check and link to `/docs` |
+| `POST` | `/ingest` | Parses `data/raw_pdfs/`, safely closes any active local Qdrant client, and rebuilds the index |
+| `POST` | `/query` | Runs hybrid retrieval, routing, Gemini generation, and inline citation verification |
 
 ---
 
@@ -76,7 +119,7 @@ export GEMINI_MODEL="gemini-3.5-flash-lite"
 ```bash
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
-*(Run without `--reload` when using local Qdrant storage to avoid file-lock conflicts.)*
+*(Run without `--reload` when using local Qdrant storage to avoid file-lock conflicts. To run without Qdrant, swap `QdrantHybridRetriever` for `HybridRetriever` in `app/agent_router.py`.)*
 
 Open **`http://localhost:8000/docs`** to test `POST /ingest` and `POST /query` interactively.
 
@@ -92,13 +135,13 @@ python -m pytest -v tests/test_pipeline.py
 
 ---
 
-## Example API Response (`POST /query`)
+## Example API Responses (`POST /query`)
 
+### 1. Grounded Regulatory Query
 **Request:**
 ```json
 {
-  "question": "What is the Minimum Holding Period under Transfer of Loan Exposures?",
-  "top_k": 5
+  "question": "What is the Minimum Holding Period under Transfer of Loan Exposures?"
 }
 ```
 
@@ -120,12 +163,24 @@ python -m pytest -v tests/test_pipeline.py
 }
 ```
 
+### 2. Out-of-Scope / Insufficient Evidence Query
+**Response:**
+```json
+{
+  "question": "What is the GST rate on gold jewellery?",
+  "answer": "Insufficient evidence in the provided RBI circulars to answer this question reliably.",
+  "route": "insufficient_evidence",
+  "confidence": 0.5,
+  "citations": []
+}
+```
+
 ---
 
 ## Tech Stack
 
 - **API Framework:** FastAPI, Uvicorn, Pydantic
 - **LLM:** Google Gemini (`gemini-3.5-flash-lite`) via REST API (`httpx`)
-- **Vector Store:** Qdrant (local storage)
-- **Embeddings & Search:** `BAAI/bge-small-en-v1.5` + BM25 Hybrid RRF
+- **Vector Stores:** Qdrant (local persistent storage) & FAISS (in-memory fallback without Qdrant)
+- **Hybrid Search:** Dense (`BAAI/bge-small-en-v1.5`) + Sparse (BM25) with Reciprocal Rank Fusion (RRF)
 - **Testing:** `pytest`
