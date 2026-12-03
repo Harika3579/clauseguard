@@ -1,12 +1,14 @@
 import httpx
 import time
 import re
+import random
 from app.config import settings
 from app.ingestion import ingest_directory
 from app.retrieval import HybridRetriever
 from app.citation_utils import normalize_text, verify_citations
 from app.qdrant_retriever import QdrantHybridRetriever
 from app.schemas import Citation, DocumentChunk, QueryResponse
+RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 
 CITATION_PATTERN = re.compile(r"[\[\u3010]\s*([^\[\]\u3010\u3011]+?)\s*,\s*(?:p\.?|page)\s*(\d+)\s*[\]\u3011]",flags=re.IGNORECASE)
 
@@ -74,6 +76,10 @@ class AgentRouter:
             f"https://generativelanguage.googleapis.com/v1beta/models/"
             f"{settings.gemini_model}:generateContent"
         )
+        headers = {
+            "Content-Type": "application/json",
+            "x-goog-api-key": settings.gemini_api_key,
+        }
         prompt = (
             "You are ClauseGuard, a strict regulatory compliance assistant for RBI circulars.\n"
             "Rules:\n"
@@ -86,22 +92,21 @@ class AgentRouter:
         )
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.1},
+            "generationConfig": {"temperature": 0.0},
         }
-        max_retries = 3
-        for attempt in range(max_retries):
-            with httpx.Client(timeout=30.0) as client:
-                resp = client.post(
-                    url,
-                    params={"key": settings.gemini_api_key},
-                    json=payload,
-                )
-            if resp.status_code == 429 and attempt < max_retries - 1:
-                time.sleep(5 * (attempt + 1))
-                continue
-            resp.raise_for_status()
-            data = resp.json()
-            break
+        max_attempts = 5
+        for attempt in range(max_attempts):
+            resp = httpx.post(url, headers=headers, json=payload, timeout=60.0)
+            if resp.status_code not in RETRYABLE_STATUS_CODES:
+                resp.raise_for_status()
+                data = resp.json()
+                return data["candidates"][0]["content"]["parts"][0]["text"]
+
+            if attempt == max_attempts - 1:
+                resp.raise_for_status()
+
+            delay = (2 ** attempt) + random.uniform(0.2, 0.8)
+            time.sleep(delay)
             
         with httpx.Client(timeout=30.0) as client:
             resp = client.post(
@@ -128,7 +133,7 @@ class AgentRouter:
     def answer(self, question: str, top_k: int | None = None) -> QueryResponse:
         k = top_k or settings.top_k
         citations = self.retriever.retrieve(question, top_k=k)
-        citations = self._format_allowed_citations(citations)
+        allowed_tags = self._format_allowed_citations(citations)
         top_score = citations[0].score if citations else 0.0
 
         if not citations or top_score < settings.confidence_threshold:
@@ -154,7 +159,7 @@ class AgentRouter:
                 f"Rewrite the answer using ONLY the provided context and attach inline citations "
                 f"from this exact list on every factual sentence: {allowed_tags}."
             )
-            retry_raw = self._call_gemini(retry_prompt, context_text)
+            retry_raw = self._call_gemini(retry_prompt, context)
             retry_clean = normalize_text(retry_raw)
             retry_verified_answer, retry_verified, retry_ungrounded = verify_citations(
                 retry_clean, citations

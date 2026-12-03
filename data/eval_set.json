@@ -1,210 +1,210 @@
 [
   {
     "id": "eval_01",
-    "question": "What is the cooling-off period for a digital loan and what must the borrower pay to exit?",
-    "expected_route": "grounded_rag",
-    "expected_source": "digital_lending.pdf",
-    "expected_page": 10
+    "question": "What is the RBI Digital Payments Index (RBI-DPI) score for March 2026, and what is the base period for this index?",
+    "expected_route": "insufficient_evidence",
+    "expected_source": null,
+    "expected_page": null
   },
   {
     "id": "eval_02",
-    "question": "Under what circular is a Regulated Entity required to provide a Key Fact Statement (KFS) for digital loans?",
+    "question": "What was India's current account deficit in US dollars and as a percentage of GDP during Q2:2026-27?",
     "expected_route": "grounded_rag",
-    "expected_source": "digital_lending.pdf",
-    "expected_page": 8
+    "expected_source": "PR1616F3F3C91B6CF44EA4917102FBB2E7FB15.pdf",
+    "expected_page": 1
   },
   {
     "id": "eval_03",
-    "question": "Does a resident individual need to furnish an Export Declaration Form (EDF) for export of services?",
+    "question": "How much did NRI deposits and foreign exchange reserves increase on a BoP basis during April-September 2026 (H1:2026-27)?",
     "expected_route": "grounded_rag",
-    "expected_source": "FAQSEDF20112026.pdf",
+    "expected_source": "PR1616F3F3C91B6CF44EA4917102FBB2E7FB15.pdf",
     "expected_page": 2
   },
   {
     "id": "eval_04",
-    "question": "What is the timeline for submitting an EDF where advance payment is received for export of services including software?",
+    "question": "According to Deputy Governor Shri Rohit Jain's speech, how much has the weighted average maturity of central government securities increased over the past 15 years, and what percentage of secondary market trading is concentrated in the seven to ten-year segment?",
     "expected_route": "grounded_rag",
-    "expected_source": "FAQSEDF20112026.pdf",
-    "expected_page": 3
+    "expected_source": "FIMMDA02122026D2A788931F094F82BC0CC74A3F6DD935.pdf",
+    "expected_page": 4
   },
   {
     "id": "eval_05",
-    "question": "How many sections is the Export Declaration Form (EDF) divided into?",
-    "expected_route": "grounded_rag",
-    "expected_source": "FAQSEDF20112026.pdf",
-    "expected_page": 3
+    "question": "What are the RBI guidelines on the Liberalised Remittance Scheme (LRS) annual USD limit for resident individuals investing in overseas real estate?",
+    "expected_route": "insufficient_evidence",
+    "expected_source": null,
+    "expected_page": null
   },
   {
     "id": "eval_06",
-    "question": "Which RBI department issued Master Circular RBI/2026-27/272 on credit facilities to Scheduled Castes and Scheduled Tribes?",
-    "expected_route": "grounded_rag",
-    "expected_source": "272MC011020266691348260DF4CF99ACE017F146409F1.pdf",
-    "expected_page": 1
+    "question": "What are the current repo rate, standing deposit facility (SDF) rate, and cash reserve ratio (CRR) announced by the RBI Monetary Policy Committee in December 2026?",
+    "expected_route": "insufficient_evidence",
+    "expected_source": null,
+    "expected_page": null
   },
   {
     "id": "eval_07",
-    "question": "What is the current RBI repo rate and Cash Reserve Ratio (CRR) announced in the latest Monetary Policy Committee meeting?",
-    "expected_route": "insufficient_evidence",
-    "expected_source": null,
-    "expected_page": null
+    "question": "Which regulated entities are excluded from the definition of 'permitted REs' under the Reserve Bank of India (Co-Lending Arrangements) Directions, 2025?",
+    "expected_route": "grounded_rag",
+    "expected_source": "DRAFTCLA09042025_1C6C27B0D82D24CD4BE67279A9299EC41.pdf",
+    "expected_page": 2
   },
   {
     "id": "eval_08",
-    "question": "What is the minimum net owned fund requirement for setting up an Account Aggregator NBFC?",
-    "expected_route": "insufficient_evidence",
-    "expected_source": null,
-    "expected_page": null
+    "question": "How is the final blended interest rate charged to a borrower calculated under a Co-Lending Arrangement?",
+    "expected_route": "grounded_rag",
+    "expected_source": "DRAFTCLA09042025_1C6C27B0D82D24CD4BE67279A9299EC41.pdf",
+    "expected_page": 5
   },
   {
     "id": "eval_09",
-    "question": "What are the penalties for late filing of GST GSTR-3B returns?",
-    "expected_route": "insufficient_evidence",
-    "expected_source": null,
-    "expected_page": null
+    "question": "What is the maximum percentage of Default Loss Guarantee (DLG) permitted under Co-Lending Arrangements, and how does asset classification work if one RE classifies an exposure as SMA or NPA?",
+    "expected_route": "grounded_rag",
+    "expected_source": "DRAFTCLA09042025_1C6C27B0D82D24CD4BE67279A9299EC41.pdf",
+    "expected_page": 7
   },
   {
     "id": "eval_10",
-    "question": "How soon after taking a digital loan can a borrower cancel it, and what charges apply for early exit?",
+    "question": "What were the four prongs of the Reserve Bank's supervisory oversight strategy over NBFCs mentioned in Chapter VI?",
     "expected_route": "grounded_rag",
-    "expected_source": "digital_lending.pdf",
-    "expected_page": 10
+    "expected_source": "58850.pdf",
+    "expected_page": 2
   },
   {
     "id": "eval_11",
-    "question": "When exporting software or services where payment is collected in advance, how many days after the invoice month must the export declaration be filed?",
+    "question": "What percentage of their deposits are Residuary Non-Banking Companies (RNBCs) required to invest in prescribed categories, and what minimum percentage of outstanding ALD must they invest in Central and State Government securities under the modified June 2004 directions?",
     "expected_route": "grounded_rag",
-    "expected_source": "FAQSEDF20112026.pdf",
-    "expected_page": 3
+    "expected_source": "58850.pdf",
+    "expected_page": 15
   },
   {
     "id": "eval_12",
-    "question": "What are the RBI guidelines on housing loan LTV ratios and risk weights for residential properties?",
-    "expected_route": "insufficient_evidence",
-    "expected_source": null,
-    "expected_page": null
+    "question": "What is the minimum positive net-worth required for a non-bank entity at the time of applying for PPI authorisation, and what must it achieve by the end of the third financial year?",
+    "expected_route": "grounded_rag",
+    "expected_source": "82MDPPIS2708202181CF0A6FCD1B47B88CAE8E92A228B160.pdf",
+    "expected_page": 4
   },
   {
     "id": "eval_13",
-    "question": "What are the key elements of a KYC policy that Regulated Entities must include under the RBI Master Direction on KYC?",
+    "question": "What is the monthly cash loading limit for PPIs, and are PPI issuers allowed to pay interest on PPI balances?",
     "expected_route": "grounded_rag",
-    "expected_source": "MD18KYCF6E92C82E1E1419D87323E3869BC9F13.pdf",
-    "expected_page": null
+    "expected_source": "82MDPPIS2708202181CF0A6FCD1B47B88CAE8E92A228B160.pdf",
+    "expected_page": 7
   },
   {
     "id": "eval_14",
-    "question": "How often must Regulated Entities carry out periodic updation of KYC for high-risk, medium-risk, and low-risk customers?",
+    "question": "What is the maximum outstanding balance limit at any point of time for Full-KYC PPIs, and what is the monthly funds transfer limit for pre-registered beneficiaries?",
     "expected_route": "grounded_rag",
-    "expected_source": "MD18KYCF6E92C82E1E1419D87323E3869BC9F13.pdf",
-    "expected_page": null
+    "expected_source": "82MDPPIS2708202181CF0A6FCD1B47B88CAE8E92A228B160.pdf",
+    "expected_page": 11
   },
   {
     "id": "eval_15",
-    "question": "What is the Video-based Customer Identification Process (V-CIP) and what are the basic requirements for conducting it?",
+    "question": "How is the 'Core Portion' of an escrow account eligible to earn interest computed for non-bank PPI issuers?",
     "expected_route": "grounded_rag",
-    "expected_source": "MD18KYCF6E92C82E1E1419D87323E3869BC9F13.pdf",
-    "expected_page": null
+    "expected_source": "82MDPPIS2708202181CF0A6FCD1B47B88CAE8E92A228B160.pdf",
+    "expected_page": 18
   },
   {
     "id": "eval_16",
-    "question": "What are the different types of Prepaid Payment Instruments (PPIs) permitted under the RBI Master Direction on PPIs?",
-    "expected_route": "grounded_rag",
-    "expected_source": "82MDPPIS2708202181CF0A6FCD1B47B88CAE8E92A228B160.pdf",
+    "question": "What are the penalties and late fees for delayed filing of GST GSTR-3B returns?",
+    "expected_route": "insufficient_evidence",
+    "expected_source": null,
     "expected_page": null
   },
   {
     "id": "eval_17",
-    "question": "What is the maximum balance limit allowed in a full-KYC Prepaid Payment Instrument (PPI)?",
+    "question": "Under the Master Direction on Transfer of Loan Exposures, what is the Minimum Holding Period (MHP) for loans with a tenor of up to 2 years versus loans with a tenor of more than 2 years?",
     "expected_route": "grounded_rag",
-    "expected_source": "82MDPPIS2708202181CF0A6FCD1B47B88CAE8E92A228B160.pdf",
-    "expected_page": null
+    "expected_source": "86MDLOANEXPOSURESC6B1DFB428C349D885619396317F04DE.pdf",
+    "expected_page": 14
   },
   {
     "id": "eval_18",
-    "question": "What are the limits and rules for Small PPIs (minimum-detail PPIs) regarding monthly loading and cash withdrawal?",
+    "question": "When is the Swiss Challenge method mandatory for bilateral negotiations of stressed loan transfers, and what is the minimum percentage of ICA signatories by value and number required for a resolution plan exit?",
     "expected_route": "grounded_rag",
-    "expected_source": "82MDPPIS2708202181CF0A6FCD1B47B88CAE8E92A228B160.pdf",
-    "expected_page": null
+    "expected_source": "86MDLOANEXPOSURESC6B1DFB428C349D885619396317F04DE.pdf",
+    "expected_page": 19
   },
   {
     "id": "eval_19",
-    "question": "What is the Minimum Holding Period (MHP) requirement before a lender can transfer a loan under the Transfer of Loan Exposures Directions?",
-    "expected_route": "grounded_rag",
-    "expected_source": "86MDLOANEXPOSURESC6B1DFB428C349D885619396317F04DE.pdf",
+    "question": "What is the maximum tax deduction allowed under Section 80C of the Income Tax Act for investments in ELSS mutual funds and PPF?",
+    "expected_route": "insufficient_evidence",
+    "expected_source": null,
     "expected_page": null
   },
   {
     "id": "eval_20",
-    "question": "Under the Transfer of Loan Exposures Directions, what is the Minimum Retention Requirement (MRR) for loans transferred by a lender?",
+    "question": "Under the KYC Master Direction, what is the ownership threshold to identify a Beneficial Owner (BO) for a company versus a partnership firm?",
     "expected_route": "grounded_rag",
-    "expected_source": "86MDLOANEXPOSURESC6B1DFB428C349D885619396317F04DE.pdf",
-    "expected_page": null
+    "expected_source": "MD18KYCF6E92C82E1E1419D87323E3869BC9F13.pdf",
+    "expected_page": 5
   },
   {
     "id": "eval_21",
-    "question": "When can stressed loans be transferred to an Asset Reconstruction Company (ARC) under the Transfer of Loan Exposures guidelines?",
+    "question": "What is the maximum aggregate balance limit for deposit accounts opened using Aadhaar OTP-based e-KYC in non-face-to-face mode, and what happens if the balance exceeds this threshold?",
     "expected_route": "grounded_rag",
-    "expected_source": "86MDLOANEXPOSURESC6B1DFB428C349D885619396317F04DE.pdf",
-    "expected_page": null
+    "expected_source": "MD18KYCF6E92C82E1E1419D87323E3869BC9F13.pdf",
+    "expected_page": 26
   },
   {
     "id": "eval_22",
-    "question": "Under the Draft Co-Lending Arrangements Directions 2025, what is the minimum share of a loan that each co-lending RE must retain on its books?",
+    "question": "How frequently must periodic updation of KYC be carried out for high-risk, medium-risk, and low-risk customers?",
     "expected_route": "grounded_rag",
-    "expected_source": "DRAFTCLA09042025_1C6C27B0D82D24CD4BE67279A9299EC41.pdf",
-    "expected_page": null
+    "expected_source": "MD18KYCF6E92C82E1E1419D87323E3869BC9F13.pdf",
+    "expected_page": 39
   },
   {
     "id": "eval_23",
-    "question": "How is the blended interest rate calculated and disclosed to borrowers in a co-lending arrangement?",
+    "question": "What is the validity period from the date of issue for presenting cheques, drafts, pay orders, and banker's cheques for payment?",
     "expected_route": "grounded_rag",
-    "expected_source": "DRAFTCLA09042025_1C6C27B0D82D24CD4BE67279A9299EC41.pdf",
-    "expected_page": null
+    "expected_source": "MD18KYCF6E92C82E1E1419D87323E3869BC9F13.pdf",
+    "expected_page": 60
   },
   {
     "id": "eval_24",
-    "question": "What are the asset classification rules when a borrower defaults on a co-lent loan?",
-    "expected_route": "grounded_rag",
-    "expected_source": "DRAFTCLA09042025_1C6C27B0D82D24CD4BE67279A9299EC41.pdf",
+    "question": "What are the SEBI margin trading facility (MTF) collateral haircut rules and minimum initial margin requirements for Group 1 equity stocks?",
+    "expected_route": "insufficient_evidence",
+    "expected_source": null,
     "expected_page": null
   },
   {
     "id": "eval_25",
-    "question": "What is the current SEBI margin requirement for intraday equity derivatives trading?",
-    "expected_route": "insufficient_evidence",
-    "expected_source": null,
-    "expected_page": null
+    "question": "Under the Master Circular on Credit Facilities to SCs & STs, what is the maximum loan amount and concessional interest rate under the Differential Rate of Interest (DRI) Scheme, and what percentage of total DRI advances must go to SCs/STs?",
+    "expected_route": "grounded_rag",
+    "expected_source": "272MC011020266691348260DF4CF99ACE017F146409F1.pdf",
+    "expected_page": 4
   },
   {
     "id": "eval_26",
-    "question": "What are the income tax slabs under the New Tax Regime in India for FY 2026-27?",
-    "expected_route": "insufficient_evidence",
-    "expected_source": null,
-    "expected_page": null
+    "question": "What are the minimum and maximum guarantee cover amounts and the maximum tenure under the Credit Enhancement Guarantee Scheme for Scheduled Castes (CEGSSC)?",
+    "expected_route": "grounded_rag",
+    "expected_source": "272MC011020266691348260DF4CF99ACE017F146409F1.pdf",
+    "expected_page": 5
   },
   {
     "id": "eval_27",
-    "question": "What is the GST rate on UPI merchant transactions above Rs 2,000?",
-    "expected_route": "insufficient_evidence",
-    "expected_source": null,
-    "expected_page": null
+    "question": "When do the RBI (Commercial Banks - Responsible Business Conduct) Fourth Amendment Directions, 2026 come into effect, and which categories of banks are excluded from its applicability?",
+    "expected_route": "grounded_rag",
+    "expected_source": "NT2231ED57C3AA5F1493BA85E48591D755A18.pdf",
+    "expected_page": 1
   },
   {
     "id": "eval_28",
-    "question": "What is the maximum sovereign gold bond (SGB) subscription limit for a Hindu Undivided Family per fiscal year?",
-    "expected_route": "insufficient_evidence",
-    "expected_source": null,
-    "expected_page": null
+    "question": "During what hours of the day are bank employees and recovery agents permitted to contact or visit a borrower or guarantor?",
+    "expected_route": "grounded_rag",
+    "expected_source": "NT2231ED57C3AA5F1493BA85E48591D755A18.pdf",
+    "expected_page": 9
   },
   {
     "id": "eval_29",
-    "question": "What are the RBI guidelines on Priority Sector Lending (PSL) targets for Small Finance Banks?",
+    "question": "What are the Deposit Insurance and Credit Guarantee Corporation (DICGC) insurance coverage limits per depositor and premium rates for commercial banks?",
     "expected_route": "insufficient_evidence",
     "expected_source": null,
     "expected_page": null
   },
   {
     "id": "eval_30",
-    "question": "What is the current Cash Reserve Ratio (CRR) and Statutory Liquidity Ratio (SLR) announced by RBI?",
+    "question": "What are the Sovereign Gold Bond (SGB) premature redemption rules and capital gains tax exemptions on maturity?",
     "expected_route": "insufficient_evidence",
     "expected_source": null,
     "expected_page": null
