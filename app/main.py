@@ -13,7 +13,9 @@ app = FastAPI(
 
 chunks: list[DocumentChunk] = []
 router: AgentRouter | None = None
-
+@app.get("/")
+def root():
+    return {"status": "ok", "service": "ClauseGuard API", "docs": "/docs"}
 
 @app.on_event("startup")
 def startup_event() -> None:
@@ -40,6 +42,11 @@ def ingest_pdfs() -> IngestResponse:
 
     pdf_files = sorted(settings.raw_pdfs_dir.glob("*.pdf"))
     chunks = ingest_directory(settings.raw_pdfs_dir)
+    global router
+    if router is not None and hasattr(router.retriever, "client"):
+        router.retriever.client.close()
+        router = None
+
     router = AgentRouter(chunks)
 
     return IngestResponse(
