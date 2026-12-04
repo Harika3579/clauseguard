@@ -32,10 +32,10 @@ def test_retriever_hits_expected_document(router):
     assert len(hits) > 0
     sources = [h.source_file for h in hits]
     assert any("86MDLOANEXPOSURES" in s for s in sources)
-
 def test_trap_query_refuses_without_hallucinating(router, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "dummy-ci-key")
-    router.settings.gemini_api_key = "dummy-ci-key"
+    monkeypatch.setattr("app.config.settings.gemini_api_key", "dummy-ci-key", raising=False)
+    monkeypatch.setattr("app.agent_router.settings.gemini_api_key", "dummy-ci-key", raising=False)
 
     # Prevent any real network call if the query reaches the LLM step
     for method_name in ("_call_gemini", "call_gemini", "_generate", "generate"):
@@ -52,7 +52,6 @@ def test_trap_query_refuses_without_hallucinating(router, monkeypatch):
     )
     route = response.get("route") if isinstance(response, dict) else response.route
     assert route == "insufficient_evidence"
-
 
 from types import SimpleNamespace
 from app.citation_utils import verify_citations
