@@ -1,4 +1,5 @@
 # ClauseGuard — Citation-Verified RBI Regulatory RAG System
+![ClauseGuard CI](https://github.com/Harika3579/clauseguard/actions/workflows/ci.yml/badge.svg)
 
 ClauseGuard is a Retrieval-Augmented Generation (RAG) system and FastAPI service built for Indian financial and Reserve Bank of India (RBI) regulatory circulars. It combines **dense + sparse hybrid search (RRF)**, **dual retrieval backends (with Qdrant and without Qdrant via FAISS)**, **strict inline citation verification**, and **out-of-scope trap refusal** to prevent hallucinations on compliance queries.
 
