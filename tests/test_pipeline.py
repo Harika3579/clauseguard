@@ -43,7 +43,7 @@ def test_trap_query_refuses_without_hallucinating(router, monkeypatch):
             monkeypatch.setattr(
                 router,
                 method_name,
-                lambda *args, **kwargs: "Insufficient evidence in the provided RBI circulars.",
+                lambda *args, **kwargs: "INSUFFICIENT_EVIDENCE",
             )
 
     response = router.answer(
