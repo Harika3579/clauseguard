@@ -33,13 +33,23 @@ def test_retriever_hits_expected_document(router):
     sources = [h.source_file for h in hits]
     assert any("86MDLOANEXPOSURES" in s for s in sources)
 
+def test_trap_query_refuses_without_hallucinating(router, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "dummy-ci-key")
+    router.settings.gemini_api_key = "dummy-ci-key"
 
-def test_trap_query_refuses_without_hallucinating(router):
+    # Prevent any real network call if the query reaches the LLM step
+    for method_name in ("_call_gemini", "call_gemini", "_generate", "generate"):
+        if hasattr(router, method_name):
+            monkeypatch.setattr(
+                router,
+                method_name,
+                lambda *args, **kwargs: "Insufficient evidence in the provided RBI circulars.",
+            )
+
     response = router.answer(
         "What are the penalties for delayed filing of GST GSTR-3B returns?",
         top_k=5,
     )
-    # Adjust attribute/dict access if router.answer() returns a dict
     route = response.get("route") if isinstance(response, dict) else response.route
     assert route == "insufficient_evidence"
 

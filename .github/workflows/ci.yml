@@ -27,11 +27,3 @@ jobs:
 
       - name: Run pytest suite
         run: python -m pytest -v tests/test_pipeline.py
-      - name: Run pytest suite
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python -m pytest -v tests/test_pipeline.py
-      - name: Run pytest suite
-        env:
-          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
-        run: python -m pytest -v tests/test_pipeline.py
