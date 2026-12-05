@@ -65,58 +65,114 @@ class AgentRouter:
         content = choices[0].get("message", {}).get("content", "").strip()
         return content or "INSUFFICIENT_EVIDENCE"
 
-def _call_gemini(self, question: str, context: str) -> str:
-        if not settings.gemini_api_key:
-            raise RuntimeError(
-                "GEMINI_API_KEY is missing. Add it to your .env file before running queries."
+    def _call_gemini(self, question: str, context: str) -> str:
+            if not settings.gemini_api_key:
+                raise RuntimeError(
+                    "GEMINI_API_KEY is missing. Add it to your .env file before running queries."
+                )
+
+            url = (
+                f"https://generativelanguage.googleapis.com/v1beta/models/"
+                f"{settings.gemini_model}:generateContent"
             )
+            headers = {
+                "Content-Type": "application/json",
+                "x-goog-api-key": settings.gemini_api_key,
+            }
+            prompt = (
+                "You are ClauseGuard, a strict regulatory compliance assistant for RBI circulars.\n"
+                "Rules:\n"
+                "1. Answer ONLY using facts explicitly present in the CONTEXT blocks below.\n"
+                "2. Immediately after EVERY factual claim or sentence, add an inline citation using the exact format [source_file, p. X]—for example: [digital_lending.pdf, p. 10].\n"
+                "3. Do NOT use bare numbers like [1] or 【1】 and do NOT use 【】 brackets.\n"
+                "4. If the CONTEXT does not clearly contain the answer to the question, reply ONLY with: INSUFFICIENT_EVIDENCE\n"
+                f"QUESTION:\n{question}\n\n"
+                f"CONTEXT:\n{context}"
+            )
+            payload = {
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"temperature": 0.0},
+            }
+            timeout = httpx.Timeout(connect=15.0, read=90.0, write=30.0, pool=15.0)
+            max_attempts = 5
+            data: dict | None = None
 
-        url = (
-            f"https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{settings.gemini_model}:generateContent"
-        )
-        headers = {
-            "Content-Type": "application/json",
-            "x-goog-api-key": settings.gemini_api_key,
-        }
-        prompt = (
-            "You are ClauseGuard, a strict regulatory compliance assistant for RBI circulars.\n"
-            "Rules:\n"
-            "1. Answer ONLY using facts explicitly present in the CONTEXT blocks below.\n"
-            "2. Immediately after EVERY factual claim or sentence, add an inline citation using the exact format [source_file, p. X]—for example: [digital_lending.pdf, p. 10].\n"
-            "3. Do NOT use bare numbers like [1] or 【1】 and do NOT use 【】 brackets.\n"
-            "4. If the CONTEXT does not clearly contain the answer to the question, reply ONLY with: INSUFFICIENT_EVIDENCE\n"
-            f"QUESTION:\n{question}\n\n"
-            f"CONTEXT:\n{context}"
-        )
-        payload = {
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.0},
-        }
-        timeout = httpx.Timeout(connect=15.0, read=90.0, write=30.0, pool=15.0)
-        max_attempts = 5
-        data: dict | None = None
+            for attempt in range(max_attempts):
+                try:
+                    resp = httpx.post(url, headers=headers, json=payload, timeout=timeout)
+                    if resp.status_code not in RETRYABLE_STATUS_CODES:
+                        resp.raise_for_status()
+                        data = resp.json()
+                        break
 
-        for attempt in range(max_attempts):
-            try:
-                resp = httpx.post(url, headers=headers, json=payload, timeout=timeout)
+                    if attempt == max_attempts - 1:
+                        resp.raise_for_status()
+
+                except (httpx.TimeoutException, httpx.TransportError):
+                    if attempt == max_attempts - 1:
+                        raise
+
+                delay = (2 ** attempt) + random.uniform(0.2, 0.8)
+                time.sleep(delay)
+
+            if data is None:
+                with httpx.Client(timeout=httpx.Timeout(connect=15.0, read=90.0, write=30.0, pool=15.0)) as client:
+                    resp = client.post(
+                        url,
+                        params={"key": settings.gemini_api_key},
+                        json=payload,
+                    )
+                    resp.raise_for_status()
+                    data = resp.json()
+
+            candidates = data.get("candidates", [])
+            if not candidates:
+                return "INSUFFICIENT_EVIDENCE"
+            parts = candidates[0].get("content", {}).get("parts", [])
+            text = "".join(p.get("text", "") for p in parts).strip()
+            return text or "INSUFFICIENT_EVIDENCE"
+            if not settings.gemini_api_key:
+                raise RuntimeError(
+                    "GEMINI_API_KEY is missing. Add it to your .env file before running queries."
+                )
+
+            url = (
+                f"https://generativelanguage.googleapis.com/v1beta/models/"
+                f"{settings.gemini_model}:generateContent"
+            )
+            headers = {
+                "Content-Type": "application/json",
+                "x-goog-api-key": settings.gemini_api_key,
+            }
+            prompt = (
+                "You are ClauseGuard, a strict regulatory compliance assistant for RBI circulars.\n"
+                "Rules:\n"
+                "1. Answer ONLY using facts explicitly present in the CONTEXT blocks below.\n"
+                "2. Immediately after EVERY factual claim or sentence, add an inline citation using the exact format [source_file, p. X]—for example: [digital_lending.pdf, p. 10].\n"
+                "3. Do NOT use bare numbers like [1] or 【1】 and do NOT use 【】 brackets.\n"
+                "4. If the CONTEXT does not clearly contain the answer to the question, reply ONLY with: INSUFFICIENT_EVIDENCE\n"
+                f"QUESTION:\n{question}\n\n"
+                f"CONTEXT:\n{context}"
+            )
+            payload = {
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"temperature": 0.0},
+            }
+            max_attempts = 5
+            for attempt in range(max_attempts):
+                resp = httpx.post(url, headers=headers, json=payload, timeout=60.0)
                 if resp.status_code not in RETRYABLE_STATUS_CODES:
                     resp.raise_for_status()
                     data = resp.json()
-                    break
+                    return data["candidates"][0]["content"]["parts"][0]["text"]
 
                 if attempt == max_attempts - 1:
                     resp.raise_for_status()
 
-            except (httpx.TimeoutException, httpx.TransportError):
-                if attempt == max_attempts - 1:
-                    raise
-
-            delay = (2 ** attempt) + random.uniform(0.2, 0.8)
-            time.sleep(delay)
-
-        if data is None:
-            with httpx.Client(timeout=httpx.Timeout(connect=15.0, read=90.0, write=30.0, pool=15.0)) as client:
+                delay = (2 ** attempt) + random.uniform(0.2, 0.8)
+                time.sleep(delay)
+                
+            with httpx.Client(timeout=60.0) as client:
                 resp = client.post(
                     url,
                     params={"key": settings.gemini_api_key},
@@ -125,139 +181,76 @@ def _call_gemini(self, question: str, context: str) -> str:
                 resp.raise_for_status()
                 data = resp.json()
 
-        candidates = data.get("candidates", [])
-        if not candidates:
-            return "INSUFFICIENT_EVIDENCE"
-        parts = candidates[0].get("content", {}).get("parts", [])
-        text = "".join(p.get("text", "") for p in parts).strip()
-        return text or "INSUFFICIENT_EVIDENCE"
-        def _format_allowed_citations(self, citations: list) -> list[str]:
-            seen: list[str] = []
-            for c in citations:
-                tag = f"[{normalize_text(c.source_file)}, p. {int(c.page_number)}]"
-                if tag not in seen:
-                    seen.append(tag)
-            return seen
-        if not settings.gemini_api_key:
-            raise RuntimeError(
-                "GEMINI_API_KEY is missing. Add it to your .env file before running queries."
-            )
+            candidates = data.get("candidates", [])
+            if not candidates:
+                return "INSUFFICIENT_EVIDENCE"
+            parts = candidates[0].get("content", {}).get("parts", [])
+            text = "".join(p.get("text", "") for p in parts).strip()
+            return text or "INSUFFICIENT_EVIDENCE"
+    def _format_allowed_citations(self, citations: list) -> list[str]:
+        seen: list[str] = []
+        for c in citations:
+            tag = f"[{normalize_text(c.source_file)}, p. {int(c.page_number)}]"
+            if tag not in seen:
+                seen.append(tag)
+        return seen
+    def answer(self, question: str, top_k: int | None = None) -> QueryResponse:
+        k = top_k or settings.top_k
+        citations = self.retriever.retrieve(question, top_k=k)
+        allowed_tags = self._format_allowed_citations(citations)
+        top_score = citations[0].score if citations else 0.0
 
-        url = (
-            f"https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{settings.gemini_model}:generateContent"
-        )
-        headers = {
-            "Content-Type": "application/json",
-            "x-goog-api-key": settings.gemini_api_key,
-        }
-        prompt = (
-            "You are ClauseGuard, a strict regulatory compliance assistant for RBI circulars.\n"
-            "Rules:\n"
-            "1. Answer ONLY using facts explicitly present in the CONTEXT blocks below.\n"
-            "2. Immediately after EVERY factual claim or sentence, add an inline citation using the exact format [source_file, p. X]—for example: [digital_lending.pdf, p. 10].\n"
-            "3. Do NOT use bare numbers like [1] or 【1】 and do NOT use 【】 brackets.\n"
-            "4. If the CONTEXT does not clearly contain the answer to the question, reply ONLY with: INSUFFICIENT_EVIDENCE\n"
-            f"QUESTION:\n{question}\n\n"
-            f"CONTEXT:\n{context}"
-        )
-        payload = {
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.0},
-        }
-        max_attempts = 5
-        for attempt in range(max_attempts):
-            resp = httpx.post(url, headers=headers, json=payload, timeout=60.0)
-            if resp.status_code not in RETRYABLE_STATUS_CODES:
-                resp.raise_for_status()
-                data = resp.json()
-                return data["candidates"][0]["content"]["parts"][0]["text"]
-
-            if attempt == max_attempts - 1:
-                resp.raise_for_status()
-
-            delay = (2 ** attempt) + random.uniform(0.2, 0.8)
-            time.sleep(delay)
-            
-        with httpx.Client(timeout=60.0) as client:
-            resp = client.post(
-                url,
-                params={"key": settings.gemini_api_key},
-                json=payload,
-            )
-            resp.raise_for_status()
-            data = resp.json()
-
-        candidates = data.get("candidates", [])
-        if not candidates:
-            return "INSUFFICIENT_EVIDENCE"
-        parts = candidates[0].get("content", {}).get("parts", [])
-        text = "".join(p.get("text", "") for p in parts).strip()
-        return text or "INSUFFICIENT_EVIDENCE"
-        def _format_allowed_citations(self, citations: list) -> list[str]:
-            seen: list[str] = []
-            for c in citations:
-                tag = f"[{normalize_text(c.source_file)}, p. {int(c.page_number)}]"
-                if tag not in seen:
-                    seen.append(tag)
-            return seen
-        def answer(self, question: str, top_k: int | None = None) -> QueryResponse:
-            k = top_k or settings.top_k
-            citations = self.retriever.retrieve(question, top_k=k)
-            allowed_tags = self._format_allowed_citations(citations)
-            top_score = citations[0].score if citations else 0.0
-
-            if not citations or top_score < settings.confidence_threshold:
-                return QueryResponse(
-                    question=question,
-                    answer=(
-                        "Insufficient evidence in the provided RBI circulars to answer this question reliably."
-                    ),
-                    route="insufficient_evidence",
-                    confidence=top_score,
-                    citations=citations,
-                )
-
-            context = self._build_context(citations)
-            llm_output = self._call_gemini(question, context)
-            llm_output = normalize_text(llm_output)
-            llm_output, verified_pairs, ungrounded_pairs = verify_citations(llm_output, citations)
-
-            if (not verified_pairs or ungrounded_pairs) and citations:
-                allowed_tags = ", ".join(self._format_allowed_citations(citations))
-                retry_prompt = (
-                    f"{question}\n\n"
-                    f"Rewrite the answer using ONLY the provided context and attach inline citations "
-                    f"from this exact list on every factual sentence: {allowed_tags}."
-                )
-                retry_raw = self._call_gemini(retry_prompt, context)
-                retry_clean = normalize_text(retry_raw)
-                retry_verified_answer, retry_verified, retry_ungrounded = verify_citations(
-                    retry_clean, citations
-                )
-                # Keep the retry if it actually produces verified citations with fewer/no ungrounded tags
-                if retry_verified and len(retry_ungrounded) <= len(ungrounded_pairs):
-                    llm_output = retry_verified_answer
-
-
-            if "INSUFFICIENT_EVIDENCE" in llm_output:
-                return QueryResponse(
-                    question=question,
-                    answer=(
-                        "Insufficient evidence in the provided RBI circulars to answer this question reliably."
-                    ),
-                    route="insufficient_evidence",
-                    confidence=top_score,
-                    citations=citations,
-                )
-
+        if not citations or top_score < settings.confidence_threshold:
             return QueryResponse(
                 question=question,
-                answer=llm_output,
-                route="grounded_rag",
+                answer=(
+                    "Insufficient evidence in the provided RBI circulars to answer this question reliably."
+                ),
+                route="insufficient_evidence",
                 confidence=top_score,
                 citations=citations,
             )
+
+        context = self._build_context(citations)
+        llm_output = self._call_gemini(question, context)
+        llm_output = normalize_text(llm_output)
+        llm_output, verified_pairs, ungrounded_pairs = verify_citations(llm_output, citations)
+
+        if (not verified_pairs or ungrounded_pairs) and citations:
+            allowed_tags = ", ".join(self._format_allowed_citations(citations))
+            retry_prompt = (
+                f"{question}\n\n"
+                f"Rewrite the answer using ONLY the provided context and attach inline citations "
+                f"from this exact list on every factual sentence: {allowed_tags}."
+            )
+            retry_raw = self._call_gemini(retry_prompt, context)
+            retry_clean = normalize_text(retry_raw)
+            retry_verified_answer, retry_verified, retry_ungrounded = verify_citations(
+                retry_clean, citations
+            )
+            # Keep the retry if it actually produces verified citations with fewer/no ungrounded tags
+            if retry_verified and len(retry_ungrounded) <= len(ungrounded_pairs):
+                llm_output = retry_verified_answer
+
+
+        if "INSUFFICIENT_EVIDENCE" in llm_output:
+            return QueryResponse(
+                question=question,
+                answer=(
+                    "Insufficient evidence in the provided RBI circulars to answer this question reliably."
+                ),
+                route="insufficient_evidence",
+                confidence=top_score,
+                citations=citations,
+            )
+
+        return QueryResponse(
+            question=question,
+            answer=llm_output,
+            route="grounded_rag",
+            confidence=top_score,
+            citations=citations,
+        )
 
 
 if __name__ == "__main__":
