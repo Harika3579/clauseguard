@@ -1,5 +1,20 @@
-# ClauseGuard — Citation-Verified RBI Regulatory RAG System
-![ClauseGuard CI](https://github.com/Harika3579/clauseguard/actions/workflows/ci.yml/badge.svg)
+# ClauseGuard
+
+[![ClauseGuard CI](https://github.com/Harika3579/clauseguard/actions/workflows/ci.yml/badge.svg)](https://github.com/Harika3579/clauseguard/actions/workflows/ci.yml)
+
+Citation-verified regulatory compliance RAG system for RBI circulars with out-of-scope refusal, inline `[source_file, p. X]` citation verification, FastAPI endpoints, and a Streamlit UI supporting both the RBI corpus and custom PDF uploads with exact page evidence.
+
+**Live Demo:** https://clauseguard-r9gfcpdrefvnfrtgkt8stq.streamlit.app/
+
+> **Hosting Note:** Hosted on Streamlit Community Cloud's free tier, so the app may take a moment to wake up from idle sleep or respond more slowly during temporary CPU throttling windows. Full benchmark numbers, test suites, and architecture details are documented below.
+
+### Retrieval Ablation (22 Answerable RBI Benchmark Cases, `top_k = 5`)
+
+| Retriever | Document Hit@k | Page Hit@k | MRR | p50 Latency | p95 Latency |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **BM25 only (`Qdrant/bm25`)** | 100.0% | 100.0% | **0.9318** | 48.83 ms | 162.84 ms |
+| **Dense only (`BAAI/bge-small-en-v1.5`)** | 100.0% | 100.0% | 0.8598 | **46.18 ms** | **70.67 ms** |
+| **Hybrid RRF (`BM25 + Dense`)** | 100.0% | 100.0% | 0.8977 | 120.24 ms | 161.21 ms |
 
 ClauseGuard is a Retrieval-Augmented Generation (RAG) system and FastAPI service built for Indian financial and Reserve Bank of India (RBI) regulatory circulars. It combines **dense + sparse hybrid search (RRF)**, **dual retrieval backends (with Qdrant and without Qdrant via FAISS)**, **strict inline citation verification**, and **out-of-scope trap refusal** to prevent hallucinations on compliance queries.
 
@@ -62,13 +77,6 @@ Evaluated using `python -m app.evaluator` on 22 answerable RBI compliance querie
 | **Inline Citation Rate** | **81.8%** (`0.8182`) | 18 / 22 answerable cases (100% of answered responses passed citation verification) |
 
 ---
-### Retrieval Ablation (22 Answerable RBI Benchmark Cases, `top_k = 5`)
-
-| Mode | Document Hit@k | Page Hit@k | MRR | p50 Latency | p95 Latency |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| BM25 only (`Qdrant/bm25`) | 100.0% | 100.0% | 0.9318 | 48.83 ms | 162.84 ms |
-| Dense only (`BAAI/bge-small-en-v1.5`) | 100.0% | 100.0% | 0.8598 | 46.18 ms | 70.67 ms |
-| Hybrid RRF (`BM25 + Dense`) | 100.0% | 100.0% | 0.8977 | 120.24 ms | 161.21 ms |
 
 ## Project Structure
 
