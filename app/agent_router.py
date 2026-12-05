@@ -201,63 +201,63 @@ def _call_gemini(self, question: str, context: str) -> str:
                 if tag not in seen:
                     seen.append(tag)
             return seen
-    def answer(self, question: str, top_k: int | None = None) -> QueryResponse:
-        k = top_k or settings.top_k
-        citations = self.retriever.retrieve(question, top_k=k)
-        allowed_tags = self._format_allowed_citations(citations)
-        top_score = citations[0].score if citations else 0.0
+        def answer(self, question: str, top_k: int | None = None) -> QueryResponse:
+            k = top_k or settings.top_k
+            citations = self.retriever.retrieve(question, top_k=k)
+            allowed_tags = self._format_allowed_citations(citations)
+            top_score = citations[0].score if citations else 0.0
 
-        if not citations or top_score < settings.confidence_threshold:
+            if not citations or top_score < settings.confidence_threshold:
+                return QueryResponse(
+                    question=question,
+                    answer=(
+                        "Insufficient evidence in the provided RBI circulars to answer this question reliably."
+                    ),
+                    route="insufficient_evidence",
+                    confidence=top_score,
+                    citations=citations,
+                )
+
+            context = self._build_context(citations)
+            llm_output = self._call_gemini(question, context)
+            llm_output = normalize_text(llm_output)
+            llm_output, verified_pairs, ungrounded_pairs = verify_citations(llm_output, citations)
+
+            if (not verified_pairs or ungrounded_pairs) and citations:
+                allowed_tags = ", ".join(self._format_allowed_citations(citations))
+                retry_prompt = (
+                    f"{question}\n\n"
+                    f"Rewrite the answer using ONLY the provided context and attach inline citations "
+                    f"from this exact list on every factual sentence: {allowed_tags}."
+                )
+                retry_raw = self._call_gemini(retry_prompt, context)
+                retry_clean = normalize_text(retry_raw)
+                retry_verified_answer, retry_verified, retry_ungrounded = verify_citations(
+                    retry_clean, citations
+                )
+                # Keep the retry if it actually produces verified citations with fewer/no ungrounded tags
+                if retry_verified and len(retry_ungrounded) <= len(ungrounded_pairs):
+                    llm_output = retry_verified_answer
+
+
+            if "INSUFFICIENT_EVIDENCE" in llm_output:
+                return QueryResponse(
+                    question=question,
+                    answer=(
+                        "Insufficient evidence in the provided RBI circulars to answer this question reliably."
+                    ),
+                    route="insufficient_evidence",
+                    confidence=top_score,
+                    citations=citations,
+                )
+
             return QueryResponse(
                 question=question,
-                answer=(
-                    "Insufficient evidence in the provided RBI circulars to answer this question reliably."
-                ),
-                route="insufficient_evidence",
+                answer=llm_output,
+                route="grounded_rag",
                 confidence=top_score,
                 citations=citations,
             )
-
-        context = self._build_context(citations)
-        llm_output = self._call_gemini(question, context)
-        llm_output = normalize_text(llm_output)
-        llm_output, verified_pairs, ungrounded_pairs = verify_citations(llm_output, citations)
-
-        if (not verified_pairs or ungrounded_pairs) and citations:
-            allowed_tags = ", ".join(self._format_allowed_citations(citations))
-            retry_prompt = (
-                f"{question}\n\n"
-                f"Rewrite the answer using ONLY the provided context and attach inline citations "
-                f"from this exact list on every factual sentence: {allowed_tags}."
-            )
-            retry_raw = self._call_gemini(retry_prompt, context)
-            retry_clean = normalize_text(retry_raw)
-            retry_verified_answer, retry_verified, retry_ungrounded = verify_citations(
-                retry_clean, citations
-            )
-            # Keep the retry if it actually produces verified citations with fewer/no ungrounded tags
-            if retry_verified and len(retry_ungrounded) <= len(ungrounded_pairs):
-                llm_output = retry_verified_answer
-
-
-        if "INSUFFICIENT_EVIDENCE" in llm_output:
-            return QueryResponse(
-                question=question,
-                answer=(
-                    "Insufficient evidence in the provided RBI circulars to answer this question reliably."
-                ),
-                route="insufficient_evidence",
-                confidence=top_score,
-                citations=citations,
-            )
-
-        return QueryResponse(
-            question=question,
-            answer=llm_output,
-            route="grounded_rag",
-            confidence=top_score,
-            citations=citations,
-        )
 
 
 if __name__ == "__main__":
