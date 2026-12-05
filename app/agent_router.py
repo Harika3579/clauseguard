@@ -131,6 +131,13 @@ def _call_gemini(self, question: str, context: str) -> str:
         parts = candidates[0].get("content", {}).get("parts", [])
         text = "".join(p.get("text", "") for p in parts).strip()
         return text or "INSUFFICIENT_EVIDENCE"
+        def _format_allowed_citations(self, citations: list) -> list[str]:
+            seen: list[str] = []
+            for c in citations:
+                tag = f"[{normalize_text(c.source_file)}, p. {int(c.page_number)}]"
+                if tag not in seen:
+                    seen.append(tag)
+            return seen
         if not settings.gemini_api_key:
             raise RuntimeError(
                 "GEMINI_API_KEY is missing. Add it to your .env file before running queries."
@@ -187,13 +194,13 @@ def _call_gemini(self, question: str, context: str) -> str:
         parts = candidates[0].get("content", {}).get("parts", [])
         text = "".join(p.get("text", "") for p in parts).strip()
         return text or "INSUFFICIENT_EVIDENCE"
-    def _format_allowed_citations(self, citations: list) -> list[str]:
-        seen: list[str] = []
-        for c in citations:
-            tag = f"[{normalize_text(c.source_file)}, p. {int(c.page_number)}]"
-            if tag not in seen:
-                seen.append(tag)
-        return seen
+        def _format_allowed_citations(self, citations: list) -> list[str]:
+            seen: list[str] = []
+            for c in citations:
+                tag = f"[{normalize_text(c.source_file)}, p. {int(c.page_number)}]"
+                if tag not in seen:
+                    seen.append(tag)
+            return seen
     def answer(self, question: str, top_k: int | None = None) -> QueryResponse:
         k = top_k or settings.top_k
         citations = self.retriever.retrieve(question, top_k=k)
