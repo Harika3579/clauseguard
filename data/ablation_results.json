@@ -1,0 +1,23 @@
+{
+  "bm25_only": {
+    "doc_hit_rate": 1.0,
+    "page_hit_rate": 1.0,
+    "mrr": 0.9318,
+    "p50_latency_ms": 48.83,
+    "p95_latency_ms": 162.84
+  },
+  "dense_only": {
+    "doc_hit_rate": 1.0,
+    "page_hit_rate": 1.0,
+    "mrr": 0.8598,
+    "p50_latency_ms": 46.18,
+    "p95_latency_ms": 70.67
+  },
+  "hybrid_rrf": {
+    "doc_hit_rate": 1.0,
+    "page_hit_rate": 1.0,
+    "mrr": 0.8977,
+    "p50_latency_ms": 120.24,
+    "p95_latency_ms": 161.21
+  }
+}
