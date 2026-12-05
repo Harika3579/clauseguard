@@ -65,8 +65,72 @@ class AgentRouter:
         content = choices[0].get("message", {}).get("content", "").strip()
         return content or "INSUFFICIENT_EVIDENCE"
 
+def _call_gemini(self, question: str, context: str) -> str:
+        if not settings.gemini_api_key:
+            raise RuntimeError(
+                "GEMINI_API_KEY is missing. Add it to your .env file before running queries."
+            )
 
-    def _call_gemini(self, question: str, context: str) -> str:
+        url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{settings.gemini_model}:generateContent"
+        )
+        headers = {
+            "Content-Type": "application/json",
+            "x-goog-api-key": settings.gemini_api_key,
+        }
+        prompt = (
+            "You are ClauseGuard, a strict regulatory compliance assistant for RBI circulars.\n"
+            "Rules:\n"
+            "1. Answer ONLY using facts explicitly present in the CONTEXT blocks below.\n"
+            "2. Immediately after EVERY factual claim or sentence, add an inline citation using the exact format [source_file, p. X]—for example: [digital_lending.pdf, p. 10].\n"
+            "3. Do NOT use bare numbers like [1] or 【1】 and do NOT use 【】 brackets.\n"
+            "4. If the CONTEXT does not clearly contain the answer to the question, reply ONLY with: INSUFFICIENT_EVIDENCE\n"
+            f"QUESTION:\n{question}\n\n"
+            f"CONTEXT:\n{context}"
+        )
+        payload = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": 0.0},
+        }
+        timeout = httpx.Timeout(connect=15.0, read=90.0, write=30.0, pool=15.0)
+        max_attempts = 5
+        data: dict | None = None
+
+        for attempt in range(max_attempts):
+            try:
+                resp = httpx.post(url, headers=headers, json=payload, timeout=timeout)
+                if resp.status_code not in RETRYABLE_STATUS_CODES:
+                    resp.raise_for_status()
+                    data = resp.json()
+                    break
+
+                if attempt == max_attempts - 1:
+                    resp.raise_for_status()
+
+            except (httpx.TimeoutException, httpx.TransportError):
+                if attempt == max_attempts - 1:
+                    raise
+
+            delay = (2 ** attempt) + random.uniform(0.2, 0.8)
+            time.sleep(delay)
+
+        if data is None:
+            with httpx.Client(timeout=httpx.Timeout(connect=15.0, read=90.0, write=30.0, pool=15.0)) as client:
+                resp = client.post(
+                    url,
+                    params={"key": settings.gemini_api_key},
+                    json=payload,
+                )
+                resp.raise_for_status()
+                data = resp.json()
+
+        candidates = data.get("candidates", [])
+        if not candidates:
+            return "INSUFFICIENT_EVIDENCE"
+        parts = candidates[0].get("content", {}).get("parts", [])
+        text = "".join(p.get("text", "") for p in parts).strip()
+        return text or "INSUFFICIENT_EVIDENCE"
         if not settings.gemini_api_key:
             raise RuntimeError(
                 "GEMINI_API_KEY is missing. Add it to your .env file before running queries."
@@ -108,7 +172,7 @@ class AgentRouter:
             delay = (2 ** attempt) + random.uniform(0.2, 0.8)
             time.sleep(delay)
             
-        with httpx.Client(timeout=30.0) as client:
+        with httpx.Client(timeout=60.0) as client:
             resp = client.post(
                 url,
                 params={"key": settings.gemini_api_key},
