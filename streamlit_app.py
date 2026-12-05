@@ -88,15 +88,11 @@ def _extract_pdf_chunks(uploaded_files: list) -> list[DocumentChunk]:
 @st.cache_resource(show_spinner="Indexing RBI regulatory documents...")
 def load_rbi_router() -> AgentRouter:
     chunks = ingest_directory(settings.raw_pdfs_dir)
-    router = AgentRouter(chunks)
-    router.retriever = HybridRetriever(chunks)
-    return router
+    return build_custom_router(chunks)
 
 
 def build_custom_router(chunks: list[DocumentChunk]) -> AgentRouter:
-    router = AgentRouter(chunks)
-    router.retriever = HybridRetriever(chunks)
-    return router
+    return AgentRouter(chunks, retriever=HybridRetriever(chunks))
 
 
 def render_evidence(citations: list) -> None:
